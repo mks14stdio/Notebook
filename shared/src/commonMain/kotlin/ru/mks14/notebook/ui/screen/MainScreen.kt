@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
+import com.mohamedrejeb.richeditor.model.rememberRichTextState
+import com.mohamedrejeb.richeditor.ui.material.RichText
 import notebook.shared.generated.resources.Res
 import notebook.shared.generated.resources.create_new_note
 import notebook.shared.generated.resources.ic_add
@@ -87,7 +91,7 @@ private fun MainScreenContent(notes: List<Note>, onNoteClick: (NoteId?) -> Unit)
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(notes, key = { item -> item.id.id }) { item ->
+                items(notes, key = { item -> item.id.value }) { item ->
                     NoteCard(
                         title = item.title,
                         content = item.content,
@@ -99,6 +103,7 @@ private fun MainScreenContent(notes: List<Note>, onNoteClick: (NoteId?) -> Unit)
     }
 }
 
+@OptIn(ExperimentalRichTextApi::class)
 @Composable
 fun NoteCard(
     title: String,
@@ -106,6 +111,14 @@ fun NoteCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    val richTextState = rememberRichTextState()
+
+    LaunchedEffect(content) {
+        richTextState.setHtml(content)
+    }
+
+
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -124,8 +137,8 @@ fun NoteCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (content.isNotBlank()) {
-                Text(
-                    text = content,
+                RichText(
+                    state = richTextState,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     modifier = Modifier.padding(top = 4.dp),

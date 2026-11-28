@@ -19,10 +19,8 @@ data class Note(
     }
 
     companion object {
-        @OptIn(ExperimentalUuidApi::class)
-        fun create(title: String, content: String): Note {
-            val id = Uuid.generateV7().toString()
-            return Note(id = NoteId(id), title = title, content = content,
+        fun create(title: String, content: String, noteId: NoteId): Note {
+            return Note(id = noteId, title = title, content = content,
                 createdAt = Clock.System.now(), updatedAt = Clock.System.now()
                 )
         }
