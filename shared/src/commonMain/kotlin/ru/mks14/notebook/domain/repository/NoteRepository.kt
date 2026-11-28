@@ -9,4 +9,5 @@ interface NoteRepository {
     fun observerNote(noteId: NoteId) : Flow<Note?>
 
     suspend fun upsert(note: Note)
+    suspend fun delete(noteId: NoteId)
 }
