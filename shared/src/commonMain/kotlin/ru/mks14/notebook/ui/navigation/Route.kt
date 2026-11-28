@@ -10,4 +10,4 @@ sealed interface Route : NavKey
 data object Home : Route
 
 @Serializable
-data class NoteEditor(val noteId: String?) : Route
+data class NoteEditor(val noteId: NoteId) : Route
