@@ -10,6 +10,7 @@ internal val navConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
             subclass(Home::class, Home.serializer())
+            subclass(NoteEditor::class, NoteEditor.serializer())
         }
     }
 }
