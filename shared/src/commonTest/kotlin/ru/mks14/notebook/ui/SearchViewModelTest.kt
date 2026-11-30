@@ -1,5 +1,6 @@
 package ru.mks14.notebook.ui
 
+import androidx.compose.runtime.snapshots.Snapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -57,6 +58,7 @@ class SearchViewModelTest {
         backgroundScope.launch { viewModel.foundedNotes.collect() }
 
         viewModel.searchState.edit { replace(0, length, "молоко") }
+        Snapshot.sendApplyNotifications()
         advanceTimeBy(350.milliseconds)
         advanceUntilIdle()
 
@@ -74,10 +76,38 @@ class SearchViewModelTest {
         backgroundScope.launch { viewModel.foundedNotes.collect() }
 
         viewModel.searchState.edit { replace(0, length, "НесуществующийТекст") }
+        Snapshot.sendApplyNotifications()
         advanceTimeBy(350.milliseconds)
         advanceUntilIdle()
 
         val results = viewModel.foundedNotes.value
         assertTrue(results.isEmpty())
+    }
+
+    @Test
+    fun `search ignores HTML tags in content`() = runTest {
+        val note = Note.create("Заметка", "<strong>Hello World</strong>", NoteId("1"))
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = SearchViewModel(repository)
+        backgroundScope.launch { viewModel.foundedNotes.collect() }
+        advanceUntilIdle()
+
+        // Поиск по названию HTML-тега "strong" не должен возвращать заметку
+        viewModel.searchState.edit { replace(0, length, "strong") }
+        Snapshot.sendApplyNotifications()
+        advanceTimeBy(350.milliseconds)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.foundedNotes.value.isEmpty())
+
+        // Поиск по видимому тексту "Hello" должен находить заметку
+        viewModel.searchState.edit { replace(0, length, "Hello") }
+        Snapshot.sendApplyNotifications()
+        advanceTimeBy(350.milliseconds)
+        advanceUntilIdle()
+
+        assertEquals(1, viewModel.foundedNotes.value.size)
+        assertEquals("Заметка", viewModel.foundedNotes.value[0].title)
     }
 }
