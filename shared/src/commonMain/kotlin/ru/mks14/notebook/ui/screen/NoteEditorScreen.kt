@@ -22,9 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
@@ -40,17 +38,18 @@ import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import notebook.shared.generated.resources.Res
-import notebook.shared.generated.resources.ic_arrow_back
 import notebook.shared.generated.resources.ic_format_bold
 import notebook.shared.generated.resources.ic_format_italic
 import notebook.shared.generated.resources.ic_format_list_bulleted
 import notebook.shared.generated.resources.ic_format_list_numbered
+import notebook.shared.generated.resources.note_content
+import notebook.shared.generated.resources.note_title
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import ru.mks14.notebook.domain.model.NoteId
+import ru.mks14.notebook.ui.components.TopBarWithClose
 import ru.mks14.notebook.ui.navigation.NoteEditor
-import kotlin.uuid.Uuid
 
 fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
     entry<NoteEditor> { noteEditor ->
@@ -80,7 +79,7 @@ private fun NoteEditorScreen(
     }
 
     Scaffold(
-        topBar = { TopBar(onBack) }
+        topBar = { TopBarWithClose(onBack) }
     ) { innerPadding ->
         Surface(modifier = Modifier.padding(innerPadding).padding(bottom = keyboardHeightDp)) {
             Column(
@@ -142,22 +141,7 @@ private fun ToolButton(
     }
 }
 
-@Composable
-private fun TopBar(onBack: () -> Unit) {
-    TopAppBar(
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_arrow_back),
-                    contentDescription = "To back"
-                )
-            }
-        },
-        title = {
 
-        }
-    )
-}
 
 @Preview(showSystemUi = true)
 @Composable
@@ -186,7 +170,7 @@ private fun NoteRichEditor(
             decorator = { innerTextField ->
                 if (title.text.isEmpty()) {
                     Text(
-                        "Название...",
+                        text = stringResource(Res.string.note_title),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                         style = MaterialTheme.typography.titleLarge
                     )
@@ -207,7 +191,7 @@ private fun NoteRichEditor(
                 Box {
                     if (content.annotatedString.isEmpty()) {
                         Text(
-                            "Напишите что-нибуть...",
+                            text = stringResource(Res.string.note_content),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                         )

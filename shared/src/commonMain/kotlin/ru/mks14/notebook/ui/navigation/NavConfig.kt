@@ -11,6 +11,7 @@ internal val navConfig = SavedStateConfiguration {
         polymorphic(NavKey::class) {
             subclass(Home::class, Home.serializer())
             subclass(NoteEditor::class, NoteEditor.serializer())
+            subclass(Search::class, Search.serializer())
         }
     }
 }

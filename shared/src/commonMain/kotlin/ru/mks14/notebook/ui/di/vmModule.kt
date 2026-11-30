@@ -9,6 +9,7 @@ import org.koin.dsl.module
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.ui.screen.MainScreenViewModel
 import ru.mks14.notebook.ui.screen.NoteEditorViewModel
+import ru.mks14.notebook.ui.screen.SearchViewModel
 
 
 val vmModule = module {
@@ -18,6 +19,10 @@ val vmModule = module {
 
     single<CoroutineScope>(named("appScope")) {
         CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+
+    viewModel {
+        SearchViewModel(get())
     }
 
     viewModel {
