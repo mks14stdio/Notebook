@@ -15,6 +15,7 @@ junit = "4.13.2"
 kotlin = "2.4.21"
 kotlinx-serialization = "1.8.0"
 
+kotlinxCoroutinesTest = "1.11.0"
 material3 = "1.12.0-alpha03"
 
 koin = "4.2.2"
@@ -51,6 +52,7 @@ koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmo
 
 koin-test = { group = "io.insert-koin", name = "koin-test", version.ref = "koin" }
 
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
 sqldelight-android = {group = "app.cash.sqldelight", name = "android-driver", version.ref = "sqldelight"}
 sqldelight-native = {group = "app.cash.sqldelight", name = "native-driver", version.ref = "sqldelight"}
 sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }

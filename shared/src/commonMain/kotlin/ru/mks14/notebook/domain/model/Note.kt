@@ -20,8 +20,9 @@ data class Note(
 
     companion object {
         fun create(title: String, content: String, noteId: NoteId): Note {
+            val now = Clock.System.now()
             return Note(id = noteId, title = title, content = content,
-                createdAt = Clock.System.now(), updatedAt = Clock.System.now()
+                createdAt = now, updatedAt = now
                 )
         }
     }
