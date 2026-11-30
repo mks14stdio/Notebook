@@ -11,3 +11,6 @@ data object Home : Route
 
 @Serializable
 data class NoteEditor(val noteId: NoteId) : Route
+
+@Serializable
+data object Search : Route

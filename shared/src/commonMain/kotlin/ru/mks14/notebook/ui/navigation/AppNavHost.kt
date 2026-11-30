@@ -13,6 +13,7 @@ import androidx.navigation3.ui.NavDisplay
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.ui.screen.mainScreen
 import ru.mks14.notebook.ui.screen.noteEditor
+import ru.mks14.notebook.ui.screen.searchScreen
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -45,13 +46,18 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
-            mainScreen {
+            mainScreen(onSearch = {backStack.add(Search)}) {
                 noteId ->
                 val noteId: NoteId = noteId ?: NoteId(Uuid.generateV7().toString())
                 backStack.add(NoteEditor(noteId))
             }
             noteEditor {
                 backStack.removeLastOrNull()
+            }
+
+            searchScreen(onBack = {backStack.removeLastOrNull()}) {
+                noteId ->
+                backStack.add(NoteEditor(noteId))
             }
         }
     )
