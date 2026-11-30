@@ -16,7 +16,6 @@ import ru.mks14.notebook.domain.repository.NoteRepository
 import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.milliseconds
 
-
 class SearchViewModel(
     private val noteRepository: NoteRepository
 ) : ViewModel() {
@@ -30,10 +29,14 @@ class SearchViewModel(
         .distinctUntilChanged()
         .flatMapLatest { query ->
             noteRepository.observerNotes().map { notes ->
-                if (query.isBlank()) emptyList()
-                else notes.filter {
-                    it.title.contains(query, ignoreCase = true) ||
-                            it.content.contains(query, ignoreCase = true)
+                if (query.isBlank()) {
+                    emptyList()
+                } else {
+                    notes.filter { note ->
+                        val cleanContent = note.content.replace(Regex("<[^>]*>"), "")
+                        note.title.contains(query, ignoreCase = true) ||
+                                cleanContent.contains(query, ignoreCase = true)
+                    }
                 }
             }
         }
@@ -42,6 +45,4 @@ class SearchViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
-
-
 }
