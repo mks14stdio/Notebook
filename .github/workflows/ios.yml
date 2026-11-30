@@ -1,9 +1,9 @@
 # .github/workflows/ios.yml
-name: iOS build
+name: iOS build & test
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [master, develop]
     paths:
       - 'iosApp/**'
       - 'shared/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-test:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,9 +35,13 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
-      - name: Build for simulator (без подписи)
+      - name: Run shared unit tests
         run: |
           chmod +x ./gradlew
+          ./gradlew :shared:allTests
+
+      - name: Build for simulator (без подписи)
+        run: |
           xcodebuild build \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
