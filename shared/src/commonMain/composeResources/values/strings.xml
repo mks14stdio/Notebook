@@ -3,4 +3,10 @@
     <string name="user_notes">Notes</string>
     <string name="create_new_note">Create new Note</string>
     <string name="user_notes_count">Count: %1$d</string>
+    <string name="search">Search</string>
+    <string name="clear">Clear</string>
+    <string name="notes_found">Notes Found:</string>
+
+    <string name="note_title">Title...</string>
+    <string name="note_content">Write somethings...</string>
 </resources>
