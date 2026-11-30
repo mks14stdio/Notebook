@@ -1,0 +1,23 @@
+CREATE TABLE NoteEntity(
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL
+);
+
+search:
+SELECT * FROM NoteEntity WHERE title = :title ORDER BY updatedAt DESC;
+
+selectAll:
+SELECT * FROM NoteEntity ORDER BY updatedAt DESC;
+
+selectById:
+SELECT * FROM NoteEntity WHERE id = :id;
+
+upsert:
+INSERT OR REPLACE INTO NoteEntity(id, title, content, createdAt, updatedAt)
+VALUES (:id, :title, :content, :createdAt, :updatedAt);
+
+deleteById:
+DELETE FROM NoteEntity WHERE id = :id;

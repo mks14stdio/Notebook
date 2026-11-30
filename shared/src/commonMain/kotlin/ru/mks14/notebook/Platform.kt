@@ -1,7 +1,5 @@
 package ru.mks14.notebook
 
-interface Platform {
-    val name: String
-}
+import org.koin.core.module.Module
 
-expect fun getPlatform(): Platform
+expect fun getPlatform(): Module

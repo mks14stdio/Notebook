@@ -1,31 +1,93 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Notebook — Кроссплатформенное приложение для заметок
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+**Notebook** — это современное кроссплатформенное приложение для создания и управления заметками, разработанное на **Kotlin Multiplatform (KMP)** и **Compose Multiplatform** для **Android** и **iOS**. 
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
-
-### Running the apps
-
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
-
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
-
-### Running tests
-
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
-
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+Приложение использует единую бизнес-логику, единый интерфейс на Compose и локальное хранилище данных на базе **SQLDelight**.
 
 ---
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Скриншоты
+
+|              Главный экран               |            Редактор заметок            |        Поиск заметок        |
+|:----------------------------------------:|:--------------------------------------:|:---------------------------:|
+| ![Главный экран](readme/Main_Screen.png) | ![Редактор заметок](readme/Editor.png) | ![Поиск](readme/Search.png) |
+
+---
+
+## Основные возможности
+
+* **Создание и редактирование заметок (Rich Text Editor):**
+  * Полноценное форматирование текста: жирный шрифт (**Bold**), курсив (*Italic*), маркированные (•) и нумерованные (1.) списки.
+  * Автоматическое сохранение заметок при вводе (Debounce Auto-Save) без необходимости нажимать кнопку «Сохранить».
+  * Автоматическое удаление пустых заметок при выходе или очистке содержимого.
+  * Заметка хранится в html-формате
+
+* **Поиск:**
+  * Поиск по заголовку и содержимому заметок.
+  * Оптимизированный ввод с задержкой 300 мс (`debounce`) для плавного работы UI.
+
+* **Кроссплатформенность и офлайн-режим:**
+  * Полностью локальное хранилище базы данных SQLite.
+  * Единая база кода для Android и iOS.
+
+---
+
+## Технологический стек и библиотеки
+
+### Ядро и Фреймворки
+* **[Kotlin Multiplatform (KMP)](https://kotlinlang.org/docs/multiplatform.html)** — общая бизнес-логика для Android и iOS.
+* **[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/)** — единый UI фреймворк для всех платформ.
+
+### Архитектура и ДИ
+* **[Koin](https://insert-koin.io/)** (`koin-core`, `koin-android`, `koin-compose`, `koin-compose-viewmodel`) — внедрение зависимостей (Dependency Injection).
+* **[Jetpack Navigation 3](https://developer.android.com/guide/navigation)** (`navigation3-ui`) — современная декларативная навигация между экранами.
+* **MVVM / Clean Architecture** — разделение на слои `Domain`, `Data` и `UI`.
+
+### База данных и реактивность
+* **[SQLDelight](https://cashapp.github.io/sqldelight/)** (`sqldelight-android`, `sqldelight-native`) — локальная база данных SQLite с автогенерацией оперирующих типов на Kotlin.
+* **[Kotlinx Coroutines & Flow](https://github.com/Kotlin/kotlinx.coroutines)** — асинхронность и реактивные потоки данных (`StateFlow`, `snapshotFlow`).
+* **[Kotlinx Serialization](https://github.com/Kotlin/kotlinx.serialization)** — сериализация данных и типов навигации.
+
+### Компоненты UI
+* **[RichEditor Compose](https://github.com/moh-rejeb/richeditor-compose)** — редактор форматированного текста.
+* **Material 3** — компоненты интерфейса
+
+### Тестирование и CI/CD
+* **[Kotlinx Coroutines Test](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)** & **Kotlin Test** — Unit-тесты для ViewModel и доменной логики.
+* **GitHub Actions** (`android.yml`, `ios.yml`) — автоматический запуск Unit-тестов и сборки проектов для Android и iOS при каждом Pull Request.
+
+---
+
+## Запуск проекта
+
+### Требования
+* **Android Studio** (Ladybug / Jellyfish или новее) с установленным плагином *Kotlin Multiplatform*.
+* **Xcode** 15+ (для запуска и сборки iOS версии на macOS).
+* **JDK 17+**.
+
+### Сборка и запуск приложения
+
+* **Android:**
+  ```bash
+  ./gradlew :androidApp:assembleDebug
+  ```
+  Или выберите конфигурацию `androidApp` и нажмите запустите в Android Studio.
+* **iOS:**
+  Не тестировал. Не имею Apple
+---
+
+## Unit-тесты
+
+В проекте покрыта Unit-тестами бизнес-логика (`Note`), ViewModel (`MainScreenViewModel`, `SearchViewModel`, `NoteEditorViewModel`) и создан `FakeNoteRepository`.
+* **Все тесты модуля `shared`:**
+  ```bash
+  ./gradlew :shared:allTests
+  ```
+* **Android Host Unit-тесты (быстрый запуск на JVM):**
+  ```bash
+  ./gradlew :shared:testAndroidHostTest
+  ```
+* **iOS Simulator Unit-тесты (на macOS):**
+  ```bash
+  ./gradlew :shared:iosSimulatorArm64Test
+  ```

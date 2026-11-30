@@ -1,17 +1,9 @@
 # .github/workflows/ios.yml
-name: iOS build
+name: iOS build & test
 
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - 'iosApp/**'
-      - 'shared/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/ios.yml'
   pull_request:
+    branches: [master, develop]
     paths:
       - 'iosApp/**'
       - 'shared/**'
@@ -25,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-test:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,13 +35,18 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
-      - name: Build for simulator (без подписи)
+      - name: Run shared unit tests
         run: |
           chmod +x ./gradlew
+          ./gradlew :shared:allTests
+
+      - name: Build for simulator (без подписи)
+        run: |
           xcodebuild build \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
             -configuration Debug \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            OTHER_LDFLAGS='$(inherited) -lsqlite3'
