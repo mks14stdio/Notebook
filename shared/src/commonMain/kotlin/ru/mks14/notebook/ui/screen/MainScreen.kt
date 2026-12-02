@@ -26,12 +26,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,7 +70,13 @@ fun EntryProviderScope<NavKey>.mainScreen(onSearch: () -> Unit, onNoteClick: (No
             }
 
             is MainScreenState.Loaded -> {
-                MainScreenContent(currentState.notes, snackbarHostState, onSearch, {n -> viewModel.setCurrentNote(n)},onNoteClick)
+                MainScreenContent(
+                    currentState.notes,
+                    snackbarHostState,
+                    onSearch,
+                    { n -> viewModel.setCurrentNote(n) },
+                    onNoteClick
+                )
                 currentNote?.let { note ->
                     ModalBottomSheet(onDismissRequest = { viewModel.setCurrentNote(null) }) {
                         NoteBottomSheet(note, {
@@ -131,25 +133,19 @@ fun NoteBottomSheetPreview() {
         noteId = NoteId("1234-1234-1234-1234")
     )
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     MaterialTheme {
-        ModalBottomSheet(
-            onDismissRequest = {},
-            sheetState = sheetState
-        ) {
-            NoteBottomSheet(
-                note = note,
-                onDelete = {}
-            )
-        }
+        NoteBottomSheet(
+            note = note,
+            onDelete = {}
+        )
     }
 }
 
 @Composable
 private fun MainScreenContent(
     notes: List<Note>,
-    snackbarHostState : SnackbarHostState,
+    snackbarHostState: SnackbarHostState,
     onSearch: () -> Unit,
     onLongNoteClick: (Note) -> Unit,
     onNoteClick: (NoteId?) -> Unit

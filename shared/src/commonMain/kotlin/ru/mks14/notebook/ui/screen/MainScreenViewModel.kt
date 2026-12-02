@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notebook.shared.generated.resources.Res
 import notebook.shared.generated.resources.note_deleted
@@ -28,7 +27,7 @@ class MainScreenViewModel(
     private val noteRepository: NoteRepository
 ) : ViewModel() {
 
-    private val _currentNote = MutableStateFlow<Note?>(null);
+    private val _currentNote = MutableStateFlow<Note?>(null)
     val currentNote: StateFlow<Note?> = _currentNote
 
     val snackbarHostState = SnackbarHostState()

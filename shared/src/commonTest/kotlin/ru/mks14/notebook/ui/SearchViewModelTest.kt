@@ -101,7 +101,7 @@ class SearchViewModelTest {
 
         assertTrue(viewModel.foundedNotes.value.isEmpty())
 
-        // Поиск по видимому тексту "Hello" должен находить заметку
+        // Поиск по-видимому тексту "Hello" должен находить заметку
         viewModel.searchState.edit { replace(0, length, "Hello") }
         Snapshot.sendApplyNotifications()
         advanceTimeBy(350.milliseconds)

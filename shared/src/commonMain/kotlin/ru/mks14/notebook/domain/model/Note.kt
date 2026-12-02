@@ -2,8 +2,6 @@ package ru.mks14.notebook.domain.model
 
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 data class Note(
     val id: NoteId,
