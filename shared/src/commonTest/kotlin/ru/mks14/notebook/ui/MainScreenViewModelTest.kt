@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -18,6 +19,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainScreenViewModelTest {
@@ -47,5 +50,47 @@ class MainScreenViewModelTest {
         assertEquals(2, state.notes.size)
         assertEquals("Заметка 1", state.notes[0].title)
         assertEquals("Заметка 2", state.notes[1].title)
+    }
+
+    @Test
+    fun `setCurrentNote updates currentNote state`() = runTest {
+        val repository = FakeNoteRepository()
+        val viewModel = MainScreenViewModel(repository)
+
+        val note = Note.create("Тест", "Контент", NoteId("1"))
+        viewModel.setCurrentNote(note)
+        assertEquals(note, viewModel.currentNote.value)
+
+        viewModel.setCurrentNote(null)
+        assertNull(viewModel.currentNote.value)
+    }
+
+    @Test
+    fun `deleteNote removes currentNote from repository and resets state`() = runTest {
+        val note = Note.create("Удаляемая заметка", "Контент", NoteId("1"))
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = MainScreenViewModel(repository)
+        viewModel.setCurrentNote(note)
+
+        viewModel.deleteNote()
+        advanceUntilIdle()
+
+        assertNull(viewModel.currentNote.value)
+        val noteInRepo = repository.observerNote(note.id).first()
+        assertNull(noteInRepo)
+    }
+
+    @Test
+    fun `deleteNote does nothing when currentNote is null`() = runTest {
+        val note = Note.create("Существующая заметка", "Контент", NoteId("1"))
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = MainScreenViewModel(repository)
+        viewModel.deleteNote()
+        advanceUntilIdle()
+
+        val noteInRepo = repository.observerNote(note.id).first()
+        assertNotNull(noteInRepo)
     }
 }
