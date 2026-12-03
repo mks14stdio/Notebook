@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.screen
+package ru.mks14.notebook.ui.screen.editor
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow

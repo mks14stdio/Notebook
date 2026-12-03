@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.screen
+package ru.mks14.notebook.ui.screen.main
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState

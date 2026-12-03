@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.components
+package ru.mks14.notebook.ui.share.components
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -18,14 +18,7 @@ import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.material.RichText
 import ru.mks14.notebook.domain.model.NoteColor
-
-
-private fun NoteColor.toUIColor() = when (this) {
-    NoteColor.None -> Color(0xFFA1AEB1)
-    NoteColor.Amaranth -> Color(0xFFd1495b)
-    NoteColor.BrightAmber -> Color(0xFFc874d9)
-    NoteColor.VintageBerry -> Color(0xFF922D50)
-}
+import ru.mks14.notebook.ui.share.toUIColor
 
 
 @OptIn(ExperimentalRichTextApi::class)
@@ -62,13 +55,13 @@ fun NoteCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White
+                color = Color.Black
             )
             if (content.isNotBlank()) {
                 RichText(
                     state = richTextState,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = Color.Black.copy(alpha = 0.8f),
                     modifier = Modifier.padding(top = 4.dp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis

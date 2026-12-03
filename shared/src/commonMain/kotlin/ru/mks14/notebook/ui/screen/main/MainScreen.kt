@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.screen
+package ru.mks14.notebook.ui.screen.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.NoteId
-import ru.mks14.notebook.ui.components.NoteCard
+import ru.mks14.notebook.ui.share.components.NoteCard
 import ru.mks14.notebook.ui.navigation.Home
 import kotlin.time.Clock
 

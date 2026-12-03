@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.screen
+package ru.mks14.notebook.ui.screen.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import ru.mks14.notebook.ui.components.TopBarWithClose
+import ru.mks14.notebook.ui.share.components.TopBarWithClose
 import ru.mks14.notebook.ui.navigation.NoteEditor
 
 fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
