@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.screen.editor
+package ru.mks14.notebook.ui.screen
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
@@ -14,18 +14,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ru.mks14.notebook.domain.model.Note
-import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.domain.repository.NoteRepository
-import ru.mks14.notebook.ui.screen.editor.toolbar.EditorToolbarState
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-
-private data class Draft(
-    val title: String,
-    val content: String,
-    val color: NoteColor
-)
 
 class NoteEditorViewModel(
     private val noteId: NoteId,
@@ -35,7 +27,6 @@ class NoteEditorViewModel(
 
     val contentState = RichTextState()
     val titleState = TextFieldState()
-    val toolbarState = EditorToolbarState()
 
     private var currentNote: Note? = null
     private var isInitialized = false
@@ -47,7 +38,6 @@ class NoteEditorViewModel(
             if (note != null) {
                 currentNote = note
                 titleState.edit { replace(0, length, note.title) }
-                toolbarState.selectColor(note.color)
                 contentState.setHtml(note.content)
             }
             isInitialized = true
@@ -57,11 +47,7 @@ class NoteEditorViewModel(
 
     fun saveOrDeleteNote(onFinished: () -> Unit) {
         viewModelScope.launch {
-            persist(Draft(
-                titleState.text.toString(),
-                contentState.toHtml(),
-                color = toolbarState.color
-            ))
+            persist(titleState.text.toString(), contentState.toHtml())
             onFinished()
         }
     }
@@ -71,24 +57,22 @@ class NoteEditorViewModel(
         viewModelScope.launch {
             combine(
                 snapshotFlow { titleState.text.toString() },
-                snapshotFlow { contentState.toHtml() },
-                snapshotFlow { toolbarState.color }
-            ) { title, content, color ->
-                Draft(title, content, color)
+                snapshotFlow { contentState.toHtml() }
+            ) { title, content ->
+                Pair(title, content)
             }
                 .debounce(1000.milliseconds)
-                .collect { draft ->
+                .collect { (title, content) ->
                     if (!isInitialized) return@collect
-                    persist(draft)
+                    persist(title, content)
                 }
         }
     }
 
-    private suspend fun persist(draft: Draft) = persistMutex.withLock {
+    private suspend fun persist(title: String, content: String) = persistMutex.withLock {
         if (!isInitialized) return@withLock
 
-        val isEmpty =
-            draft.title.isBlank() && (draft.content.isBlank() || contentState.annotatedString.text.isBlank())
+        val isEmpty = title.isBlank() && (content.isBlank() || contentState.annotatedString.text.isBlank())
 
         if (isEmpty) {
             currentNote?.let {
@@ -97,16 +81,10 @@ class NoteEditorViewModel(
             }
         } else {
             val noteToSave = currentNote?.copy(
-                title = draft.title,
-                content = draft.content,
-                color = draft.color,
+                title = title,
+                content = content,
                 updatedAt = Clock.System.now()
-            ) ?: Note.create(
-                noteId = noteId,
-                title = draft.title,
-                content = draft.content,
-                color = draft.color
-            )
+            ) ?: Note.create(noteId = noteId, title = title, content = content)
 
             noteRepository.upsert(noteToSave)
             currentNote = noteToSave
@@ -117,15 +95,8 @@ class NoteEditorViewModel(
         super.onCleared()
         val title = titleState.text.toString()
         val content = contentState.toHtml()
-        val color = toolbarState.color
         appScope.launch {
-            persist(
-                Draft(
-                    title = title,
-                    content = content,
-                    color = color
-                )
-            )
+            persist(title, content)
         }
     }
 }

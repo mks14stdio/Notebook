@@ -1,21 +1,12 @@
 <resources>
-    <string name="app_name">Notebook</string>
+    <string name="app_name" >Notebook</string>
     <string name="user_notes">Notes</string>
-    <string name="create_new_note">Create new note</string>
-    <string name="user_notes_count">Total: %1$d</string>
+    <string name="create_new_note">Create new Note</string>
+    <string name="user_notes_count">Count: %1$d</string>
     <string name="search">Search</string>
     <string name="clear">Clear</string>
-    <string name="notes_found">Notes found:</string>
-
-    <string name="note_deleted">Note deleted</string>
-    <string name="undo">Undo</string>
+    <string name="notes_found">Notes Found:</string>
 
     <string name="note_title">Title...</string>
-    <string name="note_content">Write something...</string>
-
-    <string name="cd_tool_bold">Bold</string>
-    <string name="cd_tool_italic">Italic</string>
-    <string name="cd_tool_list">Bulleted list</string>
-    <string name="cd_tool_numeric_list">Numbered list</string>
-    <string name="cd_tool_color_picker">Color picker</string>
+    <string name="note_content">Write somethings...</string>
 </resources>

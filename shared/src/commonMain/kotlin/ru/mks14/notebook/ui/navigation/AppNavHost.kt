@@ -11,9 +11,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import ru.mks14.notebook.domain.model.NoteId
-import ru.mks14.notebook.ui.screen.main.mainScreen
-import ru.mks14.notebook.ui.screen.editor.noteEditor
-import ru.mks14.notebook.ui.screen.search.searchScreen
+import ru.mks14.notebook.ui.screen.mainScreen
+import ru.mks14.notebook.ui.screen.noteEditor
+import ru.mks14.notebook.ui.screen.searchScreen
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

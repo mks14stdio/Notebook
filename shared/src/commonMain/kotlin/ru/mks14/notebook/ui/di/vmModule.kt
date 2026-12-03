@@ -7,9 +7,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import ru.mks14.notebook.domain.model.NoteId
-import ru.mks14.notebook.ui.screen.main.MainScreenViewModel
-import ru.mks14.notebook.ui.screen.editor.NoteEditorViewModel
-import ru.mks14.notebook.ui.screen.search.SearchViewModel
+import ru.mks14.notebook.ui.screen.MainScreenViewModel
+import ru.mks14.notebook.ui.screen.NoteEditorViewModel
+import ru.mks14.notebook.ui.screen.SearchViewModel
 
 
 val vmModule = module {

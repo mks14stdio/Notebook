@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.share.components
+package ru.mks14.notebook.ui.components
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton

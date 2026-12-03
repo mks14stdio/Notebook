@@ -3,8 +3,7 @@ CREATE TABLE NoteEntity(
     title TEXT NOT NULL,
     content TEXT NOT NULL,
     createdAt INTEGER NOT NULL,
-    updatedAt INTEGER NOT NULL,
-    color TEXT NOT NULL DEFAULT 'none'
+    updatedAt INTEGER NOT NULL
 );
 
 search:
@@ -17,8 +16,8 @@ selectById:
 SELECT * FROM NoteEntity WHERE id = :id;
 
 upsert:
-INSERT OR REPLACE INTO NoteEntity(id, title, content, createdAt, updatedAt, color)
-VALUES (:id, :title, :content, :createdAt, :updatedAt, :color);
+INSERT OR REPLACE INTO NoteEntity(id, title, content, createdAt, updatedAt)
+VALUES (:id, :title, :content, :createdAt, :updatedAt);
 
 deleteById:
 DELETE FROM NoteEntity WHERE id = :id;

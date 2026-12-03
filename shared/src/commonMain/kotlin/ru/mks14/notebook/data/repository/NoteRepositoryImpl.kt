@@ -6,12 +6,15 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import ru.mks14.notebook.data.db.toDomain
 import ru.mks14.notebook.db.AppDataBase
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.domain.repository.NoteRepository
+import kotlin.time.Instant
 
 class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
 
@@ -36,7 +39,6 @@ class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
         db.noteQueries.upsert(
             id = note.id.value,
             title = note.title,
-            color = note.color.name,
             content = note.content,
             createdAt = note.createdAt.toEpochMilliseconds(),
             updatedAt = note.updatedAt.toEpochMilliseconds()
