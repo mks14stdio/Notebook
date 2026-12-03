@@ -85,6 +85,10 @@ sqldelight {
     databases {
         create("AppDataBase") {
             packageName.set("ru.mks14.notebook.db")
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+
+            verifyMigrations.set(true)
+
         }
     }
 }

@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.setMain
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.fake.FakeNoteRepository
-import ru.mks14.notebook.ui.screen.SearchViewModel
+import ru.mks14.notebook.ui.screen.search.SearchViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -101,7 +101,7 @@ class SearchViewModelTest {
 
         assertTrue(viewModel.foundedNotes.value.isEmpty())
 
-        // Поиск по видимому тексту "Hello" должен находить заметку
+        // Поиск по-видимому тексту "Hello" должен находить заметку
         viewModel.searchState.edit { replace(0, length, "Hello") }
         Snapshot.sendApplyNotifications()
         advanceTimeBy(350.milliseconds)
