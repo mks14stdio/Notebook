@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.notebook.domain.model.Note
+import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.ui.components.NoteCard
 import ru.mks14.notebook.ui.navigation.Home
@@ -182,6 +183,7 @@ private fun MainScreenContent(
                     NoteCard(
                         title = item.title,
                         content = item.content,
+                        color = item.color,
                         onClick = { onNoteClick(item.id) },
                         onLongClick = { onLongNoteClick(item) }
                     )
@@ -232,6 +234,7 @@ fun MainScreenPreview() {
                 Note(
                     id = NoteId(it.toString()),
                     title = "Заметка №$it",
+                    color = NoteColor.entries[it % NoteColor.entries.size],
                     content = "Это пример содержимого заметки.",
                     createdAt = Clock.System.now(),
                     updatedAt = Clock.System.now()

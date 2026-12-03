@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.mks14.notebook.domain.repository.NoteRepository
-import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.milliseconds
 
 class SearchViewModel(
