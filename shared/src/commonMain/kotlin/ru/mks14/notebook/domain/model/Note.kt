@@ -7,6 +7,7 @@ data class Note(
     val id: NoteId,
     val title: String,
     val content: String,
+    val color: NoteColor = NoteColor.None,
     val createdAt: Instant,
     val updatedAt: Instant
 ) {
