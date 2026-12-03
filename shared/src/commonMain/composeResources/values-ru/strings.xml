@@ -1,16 +1,21 @@
 <resources>
-    <string name="app_name" >Notebook</string>
+    <string name="app_name">Notebook</string>
     <string name="user_notes">Заметки</string>
     <string name="create_new_note">Создать новую заметку</string>
     <string name="user_notes_count">Всего: %1$d</string>
     <string name="search">Поиск</string>
     <string name="clear">Очистить</string>
-    <string name="notes_found">Найденые заметки:</string>
-
+    <string name="notes_found">Найденные заметки:</string>
 
     <string name="note_deleted">Заметка удалена</string>
     <string name="undo">Отмена</string>
 
     <string name="note_title">Название...</string>
-    <string name="note_content">Напишите что-нибуть...</string>
+    <string name="note_content">Напишите что-нибудь...</string>
+
+    <string name="cd_tool_bold">Жирный шрифт</string>
+    <string name="cd_tool_italic">Курсив</string>
+    <string name="cd_tool_list">Маркированный список</string>
+    <string name="cd_tool_numeric_list">Нумерованный список</string>
+    <string name="cd_tool_color_picker">Выбор цвета</string>
 </resources>
