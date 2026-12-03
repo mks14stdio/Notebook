@@ -36,6 +36,7 @@ class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
         db.noteQueries.upsert(
             id = note.id.value,
             title = note.title,
+            color = note.color.name,
             content = note.content,
             createdAt = note.createdAt.toEpochMilliseconds(),
             updatedAt = note.updatedAt.toEpochMilliseconds()

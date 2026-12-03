@@ -5,6 +5,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import kotlin.test.AfterTest
@@ -33,7 +34,7 @@ class NoteTest {
     fun `updatedAt earlier than createdAt throws exception`() {
         val now = Clock.System.now()
         assertFailsWith<IllegalArgumentException> {
-            Note(NoteId("1"), "Заголовок", "Текст", now, now - 1.seconds)
+            Note(NoteId("1"), "Заголовок", "Текст", NoteColor.None, now, now - 1.seconds)
         }
     }
 

@@ -1,35 +1,25 @@
-package ru.mks14.notebook.ui.screen
+package ru.mks14.notebook.ui.screen.editor
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
@@ -38,18 +28,17 @@ import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import notebook.shared.generated.resources.Res
-import notebook.shared.generated.resources.ic_format_bold
-import notebook.shared.generated.resources.ic_format_italic
-import notebook.shared.generated.resources.ic_format_list_bulleted
-import notebook.shared.generated.resources.ic_format_list_numbered
 import notebook.shared.generated.resources.note_content
 import notebook.shared.generated.resources.note_title
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import ru.mks14.notebook.ui.components.TopBarWithClose
+import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.ui.navigation.NoteEditor
+import ru.mks14.notebook.ui.screen.editor.toolbar.EditorToolBar
+import ru.mks14.notebook.ui.screen.editor.toolbar.EditorToolbarState
+import ru.mks14.notebook.ui.screen.editor.toolbar.rememberEditorToolbarState
+import ru.mks14.notebook.ui.share.components.TopBarWithClose
 
 fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
     entry<NoteEditor> { noteEditor ->
@@ -58,7 +47,12 @@ fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
             parametersOf(noteEditor.noteId)
         }
 
-        NoteEditorScreen(viewModel.titleState, viewModel.contentState) {
+        NoteEditorScreen(
+            viewModel.titleState,
+            viewModel.contentState,
+            viewModel.toolbarState,
+            viewModel.toolbarState::selectColor
+        ) {
             onBack()
         }
     }
@@ -69,9 +63,10 @@ fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
 private fun NoteEditorScreen(
     title: TextFieldState,
     content: RichTextState,
+    toolbarState: EditorToolbarState,
+    onColorSelected: (NoteColor) -> Unit,
     onBack: () -> Unit,
-
-    ) {
+) {
 
     val density = LocalDensity.current
     val keyboardHeightDp = with(density) {
@@ -93,61 +88,28 @@ private fun NoteEditorScreen(
                 )
 
                 HorizontalDivider()
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolButton(
-                        onClick = { content.toggleSpanStyle(SpanStyle(fontWeight = FontWeight.Bold)) },
-                        painter = painterResource(Res.drawable.ic_format_bold),
-                        "Bold"
-                    )
-                    ToolButton(
-                        onClick = { content.toggleSpanStyle(SpanStyle(fontStyle = FontStyle.Italic)) },
-                        painter = painterResource(Res.drawable.ic_format_italic),
-                        "Italic"
-                    )
-                    ToolButton(
-                        onClick = { content.toggleUnorderedList() },
-                        painter = painterResource(Res.drawable.ic_format_list_bulleted),
-                        "• List"
-                    )
-                    ToolButton(
-                        onClick = { content.toggleOrderedList() },
-                        painter = painterResource(Res.drawable.ic_format_list_numbered),
-                        "1. List"
-                    )
-                }
+                EditorToolBar(
+                    state = toolbarState,
+                    content = content,
+                    onColorSelected = onColorSelected,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
 }
-
-@Composable
-private fun ToolButton(
-    onClick: () -> Unit,
-    painter: Painter,
-    contentDescription: String?,
-    modifier: Modifier = Modifier
-) {
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Icon(
-            painter = painter,
-            contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer
-        )
-    }
-}
-
 
 
 @Preview(showSystemUi = true)
 @Composable
 private fun NoteEditorPreview() {
     MaterialTheme {
-        NoteEditorScreen(rememberTextFieldState(), rememberRichTextState(), {})
+        NoteEditorScreen(
+            rememberTextFieldState(),
+            rememberRichTextState(),
+            rememberEditorToolbarState(),
+            {},
+            {})
     }
 }
 

@@ -1,4 +1,4 @@
-package ru.mks14.notebook.ui.screen
+package ru.mks14.notebook.ui.screen.search
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,10 +37,11 @@ import notebook.shared.generated.resources.search
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
-import ru.mks14.notebook.ui.components.NoteCard
-import ru.mks14.notebook.ui.components.TopBarWithClose
+import ru.mks14.notebook.ui.share.components.NoteCard
+import ru.mks14.notebook.ui.share.components.TopBarWithClose
 import ru.mks14.notebook.ui.navigation.Search
 import kotlin.time.Clock
 
@@ -115,7 +116,9 @@ private fun SearchScreen(
                         NoteCard(
                             title = note.title,
                             content = note.content,
-                            { onNoteClick(note.id) }
+                            color = note.color,
+                            onClick = { onNoteClick(note.id) },
+
                         )
                     }
                 }
@@ -137,6 +140,7 @@ private fun SearchScreenPreview() {
                         NoteId("$it"),
                         "$it. Note",
                         "Content",
+                        NoteColor.None,
                         Clock.System.now(),
                         Clock.System.now()
                     )

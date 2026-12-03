@@ -13,8 +13,8 @@ import kotlinx.coroutines.test.setMain
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.fake.FakeNoteRepository
-import ru.mks14.notebook.ui.screen.MainScreenState
-import ru.mks14.notebook.ui.screen.MainScreenViewModel
+import ru.mks14.notebook.ui.screen.main.MainScreenState
+import ru.mks14.notebook.ui.screen.main.MainScreenViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

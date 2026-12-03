@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.setMain
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.fake.FakeNoteRepository
-import ru.mks14.notebook.ui.screen.SearchViewModel
+import ru.mks14.notebook.ui.screen.search.SearchViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

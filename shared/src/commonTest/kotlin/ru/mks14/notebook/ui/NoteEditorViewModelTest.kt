@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.setMain
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.fake.FakeNoteRepository
-import ru.mks14.notebook.ui.screen.NoteEditorViewModel
+import ru.mks14.notebook.ui.screen.editor.NoteEditorViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -64,7 +64,6 @@ class NoteEditorViewModelTest {
         assertNotNull(savedNote)
         assertEquals("Новая заметка", savedNote.title)
     }
-
     @Test
     fun `saveOrDeleteNote deletes empty existing note`() = runTest {
         val noteId = NoteId("note-1")
