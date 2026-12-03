@@ -14,10 +14,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ru.mks14.notebook.domain.model.Note
+import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.domain.repository.NoteRepository
+import ru.mks14.notebook.ui.screen.editor.toolbar.EditorToolbarState
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+
+private data class Draft(
+    val title: String,
+    val content: String,
+    val color: NoteColor
+)
 
 class NoteEditorViewModel(
     private val noteId: NoteId,
@@ -27,6 +35,7 @@ class NoteEditorViewModel(
 
     val contentState = RichTextState()
     val titleState = TextFieldState()
+    val toolbarState = EditorToolbarState()
 
     private var currentNote: Note? = null
     private var isInitialized = false
@@ -38,6 +47,7 @@ class NoteEditorViewModel(
             if (note != null) {
                 currentNote = note
                 titleState.edit { replace(0, length, note.title) }
+                toolbarState.selectColor(note.color)
                 contentState.setHtml(note.content)
             }
             isInitialized = true
@@ -47,7 +57,11 @@ class NoteEditorViewModel(
 
     fun saveOrDeleteNote(onFinished: () -> Unit) {
         viewModelScope.launch {
-            persist(titleState.text.toString(), contentState.toHtml())
+            persist(Draft(
+                titleState.text.toString(),
+                contentState.toHtml(),
+                color = toolbarState.color
+            ))
             onFinished()
         }
     }
@@ -57,22 +71,24 @@ class NoteEditorViewModel(
         viewModelScope.launch {
             combine(
                 snapshotFlow { titleState.text.toString() },
-                snapshotFlow { contentState.toHtml() }
-            ) { title, content ->
-                Pair(title, content)
+                snapshotFlow { contentState.toHtml() },
+                snapshotFlow { toolbarState.color }
+            ) { title, content, color ->
+                Draft(title, content, color)
             }
                 .debounce(1000.milliseconds)
-                .collect { (title, content) ->
+                .collect { draft ->
                     if (!isInitialized) return@collect
-                    persist(title, content)
+                    persist(draft)
                 }
         }
     }
 
-    private suspend fun persist(title: String, content: String) = persistMutex.withLock {
+    private suspend fun persist(draft: Draft) = persistMutex.withLock {
         if (!isInitialized) return@withLock
 
-        val isEmpty = title.isBlank() && (content.isBlank() || contentState.annotatedString.text.isBlank())
+        val isEmpty =
+            draft.title.isBlank() && (draft.content.isBlank() || contentState.annotatedString.text.isBlank())
 
         if (isEmpty) {
             currentNote?.let {
@@ -81,10 +97,16 @@ class NoteEditorViewModel(
             }
         } else {
             val noteToSave = currentNote?.copy(
-                title = title,
-                content = content,
+                title = draft.title,
+                content = draft.content,
+                color = draft.color,
                 updatedAt = Clock.System.now()
-            ) ?: Note.create(noteId = noteId, title = title, content = content)
+            ) ?: Note.create(
+                noteId = noteId,
+                title = draft.title,
+                content = draft.content,
+                color = draft.color
+            )
 
             noteRepository.upsert(noteToSave)
             currentNote = noteToSave
@@ -95,8 +117,15 @@ class NoteEditorViewModel(
         super.onCleared()
         val title = titleState.text.toString()
         val content = contentState.toHtml()
+        val color = toolbarState.color
         appScope.launch {
-            persist(title, content)
+            persist(
+                Draft(
+                    title = title,
+                    content = content,
+                    color = color
+                )
+            )
         }
     }
 }

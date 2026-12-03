@@ -64,7 +64,6 @@ class NoteEditorViewModelTest {
         assertNotNull(savedNote)
         assertEquals("Новая заметка", savedNote.title)
     }
-
     @Test
     fun `saveOrDeleteNote deletes empty existing note`() = runTest {
         val noteId = NoteId("note-1")
