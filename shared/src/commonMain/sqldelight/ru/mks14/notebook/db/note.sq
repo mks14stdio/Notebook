@@ -7,8 +7,6 @@ CREATE TABLE NoteEntity(
     color TEXT NOT NULL DEFAULT 'none'
 );
 
-search:
-SELECT * FROM NoteEntity WHERE title = :title ORDER BY updatedAt DESC;
 
 selectAll:
 SELECT * FROM NoteEntity ORDER BY updatedAt DESC;
