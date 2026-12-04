@@ -4,19 +4,25 @@ CREATE TABLE NoteEntity(
     content TEXT NOT NULL,
     createdAt INTEGER NOT NULL,
     updatedAt INTEGER NOT NULL,
-    color TEXT NOT NULL DEFAULT 'none'
+    color TEXT NOT NULL DEFAULT 'none',
+    pinned INTEGER NOT NULL DEFAULT 0
 );
 
 
 selectAll:
-SELECT * FROM NoteEntity ORDER BY updatedAt DESC;
+SELECT * FROM NoteEntity ORDER BY pinned DESC, updatedAt DESC;
 
 selectById:
 SELECT * FROM NoteEntity WHERE id = :id;
 
 upsert:
-INSERT OR REPLACE INTO NoteEntity(id, title, content, createdAt, updatedAt, color)
-VALUES (:id, :title, :content, :createdAt, :updatedAt, :color);
+INSERT OR REPLACE INTO NoteEntity(id, title, content, createdAt, updatedAt, color, pinned)
+VALUES (:id, :title, :content, :createdAt, :updatedAt, :color, :pinned);
+
+updatePinned:
+UPDATE NoteEntity
+SET pinned = :pinned
+WHERE id = :id;
 
 deleteById:
 DELETE FROM NoteEntity WHERE id = :id;
