@@ -55,17 +55,6 @@ class NoteEditorViewModel(
         }
     }
 
-    fun saveOrDeleteNote(onFinished: () -> Unit) {
-        viewModelScope.launch {
-            persist(Draft(
-                titleState.text.toString(),
-                contentState.toHtml(),
-                color = toolbarState.color
-            ))
-            onFinished()
-        }
-    }
-
     @OptIn(FlowPreview::class)
     private fun startAutoSave() {
         viewModelScope.launch {
