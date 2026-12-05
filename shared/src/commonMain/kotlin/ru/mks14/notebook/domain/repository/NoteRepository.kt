@@ -6,7 +6,7 @@ import ru.mks14.notebook.domain.model.NoteId
 
 interface NoteRepository {
 
-    fun updatePinState(noteId: NoteId, pin: Boolean)
+    suspend fun updatePinState(noteId: NoteId, pin: Boolean)
 
     fun observerNotes(): Flow<List<Note>>
     fun observerNote(noteId: NoteId) : Flow<Note?>

@@ -15,7 +15,7 @@ import ru.mks14.notebook.domain.repository.NoteRepository
 
 class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
 
-    override fun updatePinState(
+    override suspend fun updatePinState(
         noteId: NoteId,
         pin: Boolean
     ) {
