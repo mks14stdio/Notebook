@@ -115,10 +115,10 @@ private fun SearchScreen(
                     ) { note ->
                         NoteCard(
                             title = note.title,
+                            isPinned = note.pinned,
                             content = note.content,
                             color = note.color,
                             onClick = { onNoteClick(note.id) },
-
                         )
                     }
                 }
