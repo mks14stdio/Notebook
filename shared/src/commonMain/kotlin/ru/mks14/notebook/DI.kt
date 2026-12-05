@@ -6,10 +6,11 @@ import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.includes
 import org.koin.dsl.module
 import ru.mks14.notebook.data.di.repositoryModule
+import ru.mks14.notebook.platform.sharePlatformModule
 import ru.mks14.notebook.ui.di.vmModule
 
 val appModule = module {
-    includes(getPlatform(), repositoryModule, vmModule)
+    includes(getPlatform(), repositoryModule, vmModule, sharePlatformModule())
 }
 
 fun initKoin(configuration: KoinAppDeclaration? = null) {
