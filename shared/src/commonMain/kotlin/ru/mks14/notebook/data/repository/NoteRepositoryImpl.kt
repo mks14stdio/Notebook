@@ -15,6 +15,14 @@ import ru.mks14.notebook.domain.repository.NoteRepository
 
 class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
 
+    override suspend fun updatePinState(
+        noteId: NoteId,
+        pin: Boolean
+    ) {
+        db.noteQueries.updatePinned(pin.toLong(), noteId.value)
+    }
+
+
     override fun observerNotes(): Flow<List<Note>> = db.noteQueries.selectAll().asFlow()
         .mapToList(Dispatchers.IO)
         .map { list ->
@@ -38,6 +46,7 @@ class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
             title = note.title,
             color = note.color.name,
             content = note.content,
+            pinned = note.pinned.toLong(),
             createdAt = note.createdAt.toEpochMilliseconds(),
             updatedAt = note.updatedAt.toEpochMilliseconds()
         )
@@ -47,3 +56,5 @@ class NoteRepositoryImpl(private val db: AppDataBase) : NoteRepository {
         db.noteQueries.deleteById(noteId.value)
     }
 }
+
+private fun Boolean.toLong(): Long = if (this) 1L else 0L

@@ -36,11 +36,20 @@ class MainScreenViewModel(
         _currentNote.value = note
     }
 
+    fun togglePin() {
+        val noteToPin = _currentNote.value ?: return
+        _currentNote.value = null
+        viewModelScope.launch {
+            noteRepository.updatePinState(noteToPin.id, !noteToPin.pinned)
+
+        }
+    }
+
     fun deleteNote() {
         val noteToDelete = _currentNote.value ?: return
+        _currentNote.value = null
         viewModelScope.launch {
             noteRepository.delete(noteToDelete.id)
-            _currentNote.value = null
 
             val (msg, action) = runCatching {
                 getString(Res.string.note_deleted) to getString(Res.string.undo)

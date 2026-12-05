@@ -9,7 +9,8 @@ data class Note(
     val content: String,
     val color: NoteColor = NoteColor.None,
     val createdAt: Instant,
-    val updatedAt: Instant
+     val updatedAt: Instant,
+    val pinned: Boolean = false,
 ) {
     init {
         require(updatedAt >= createdAt) {

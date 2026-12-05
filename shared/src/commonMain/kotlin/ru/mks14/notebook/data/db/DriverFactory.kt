@@ -18,6 +18,7 @@ fun NoteEntity.toDomain(): Note {
         title = this.title,
         color = parsedColor,
         content = this.content,
+        pinned = this.pinned != 0L,
         createdAt = Instant.fromEpochMilliseconds(this.createdAt),
         updatedAt = Instant.fromEpochMilliseconds(this.updatedAt)
     )
