@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.setMain
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.fake.FakeNoteRepository
+import ru.mks14.notebook.fake.FakeShareManager
 import ru.mks14.notebook.ui.screen.editor.NoteEditorViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -34,8 +35,9 @@ class NoteEditorViewModelTest {
         val noteId = NoteId("note-1")
         val existingNote = Note.create("Старый заголовок", "Старый контент", noteId)
         val repository = FakeNoteRepository(listOf(existingNote))
+        val shareManager = FakeShareManager()
 
-        val viewModel = NoteEditorViewModel(noteId, repository, backgroundScope)
+        val viewModel = NoteEditorViewModel(noteId, shareManager, repository, backgroundScope)
         advanceUntilIdle()
 
         assertEquals("Старый заголовок", viewModel.titleState.text.toString())
