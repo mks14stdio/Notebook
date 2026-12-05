@@ -13,6 +13,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -28,8 +30,11 @@ import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import notebook.shared.generated.resources.Res
+import notebook.shared.generated.resources.cd_share
+import notebook.shared.generated.resources.ic_share
 import notebook.shared.generated.resources.note_content
 import notebook.shared.generated.resources.note_title
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -48,13 +53,13 @@ fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
         }
 
         NoteEditorScreen(
-            viewModel.titleState,
-            viewModel.contentState,
-            viewModel.toolbarState,
-            viewModel.toolbarState::selectColor
-        ) {
-            onBack()
-        }
+            title = viewModel.titleState,
+            content = viewModel.contentState,
+            toolbarState = viewModel.toolbarState,
+            onShare = viewModel::share,
+            onColorSelected = viewModel.toolbarState::selectColor,
+            onBack = onBack
+        )
     }
 }
 
@@ -64,6 +69,7 @@ private fun NoteEditorScreen(
     title: TextFieldState,
     content: RichTextState,
     toolbarState: EditorToolbarState,
+    onShare: () -> Unit,
     onColorSelected: (NoteColor) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -74,7 +80,14 @@ private fun NoteEditorScreen(
     }
 
     Scaffold(
-        topBar = { TopBarWithClose(onBack) }
+        topBar = {
+            TopBarWithClose(onBack, actions = {
+                IconButton(onClick = onShare) {
+                    Icon(painter = painterResource(Res.drawable.ic_share),
+                        contentDescription = stringResource(Res.string.cd_share))
+                }
+            })
+        }
     ) { innerPadding ->
         Surface(modifier = Modifier.padding(innerPadding).padding(bottom = keyboardHeightDp)) {
             Column(
@@ -109,7 +122,7 @@ private fun NoteEditorPreview() {
             rememberRichTextState(),
             rememberEditorToolbarState(),
             {},
-            {})
+            {}, {})
     }
 }
 

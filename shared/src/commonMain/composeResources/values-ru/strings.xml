@@ -14,6 +14,8 @@
     <string name="bt_pin_note">Закрепить</string>
     <string name="bt_unpin_note">Открепить</string>
 
+    <string name="cd_share">Поделиться</string>
+
     <string name="note_title">Название...</string>
     <string name="note_content">Напишите что-нибудь...</string>
 
