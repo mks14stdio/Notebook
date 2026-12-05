@@ -19,8 +19,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainScreenViewModelTest {
@@ -92,5 +94,68 @@ class MainScreenViewModelTest {
 
         val noteInRepo = repository.observerNote(note.id).first()
         assertNotNull(noteInRepo)
+    }
+
+    @Test
+    fun `togglePin pins unpinned note and clears currentNote`() = runTest {
+        val note = Note.create("Заметка", "Контент", NoteId("1"))
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = MainScreenViewModel(repository)
+        viewModel.setCurrentNote(note)
+        viewModel.togglePin()
+        advanceUntilIdle()
+
+        assertNull(viewModel.currentNote.value)
+        val noteInRepo = repository.observerNote(note.id).first()
+        assertNotNull(noteInRepo)
+        assertTrue(noteInRepo.pinned)
+    }
+
+    @Test
+    fun `togglePin unpins pinned note and clears currentNote`() = runTest {
+        val note = Note.create("Закреплённая заметка", "Контент", NoteId("1")).copy(pinned = true)
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = MainScreenViewModel(repository)
+        viewModel.setCurrentNote(note)
+        viewModel.togglePin()
+        advanceUntilIdle()
+
+        assertNull(viewModel.currentNote.value)
+        val noteInRepo = repository.observerNote(note.id).first()
+        assertNotNull(noteInRepo)
+        assertFalse(noteInRepo.pinned)
+    }
+
+    @Test
+    fun `togglePin does nothing when currentNote is null`() = runTest {
+        val note = Note.create("Существующая заметка", "Контент", NoteId("1"))
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = MainScreenViewModel(repository)
+        viewModel.togglePin()
+        advanceUntilIdle()
+
+        val noteInRepo = repository.observerNote(note.id).first()
+        assertNotNull(noteInRepo)
+        assertFalse(noteInRepo.pinned)
+    }
+
+    @Test
+    fun `togglePin is reflected in state after pinning`() = runTest {
+        val note = Note.create("Заметка", "Контент", NoteId("1"))
+        val repository = FakeNoteRepository(listOf(note))
+
+        val viewModel = MainScreenViewModel(repository)
+        backgroundScope.launch { viewModel.state.collect() }
+
+        viewModel.setCurrentNote(note)
+        viewModel.togglePin()
+        advanceUntilIdle()
+
+        val state = viewModel.state.first { it is MainScreenState.Loaded } as MainScreenState.Loaded
+        val pinnedNote = state.notes.first { it.id == note.id }
+        assertTrue(pinnedNote.pinned)
     }
 }
