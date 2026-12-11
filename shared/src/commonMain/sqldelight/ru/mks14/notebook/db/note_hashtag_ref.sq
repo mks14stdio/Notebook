@@ -8,7 +8,7 @@ CREATE TABLE NoteHashTagRef(
 CREATE INDEX note_hashtag_ref_hash_id ON NoteHashTagRef(hash_id);
 
 insert:
-INSERT INTO NoteHashTagRef(note_id, hash_id)
+INSERT OR IGNORE INTO NoteHashTagRef(note_id, hash_id)
 VALUES(:noteId, :hashId);
 
 delete:

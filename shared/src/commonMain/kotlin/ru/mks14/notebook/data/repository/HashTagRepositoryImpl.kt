@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import ru.mks14.notebook.db.AppDataBase
 import ru.mks14.notebook.domain.model.HashTag
 import ru.mks14.notebook.domain.model.HashTagId
+import ru.mks14.notebook.domain.model.NoteId
 import ru.mks14.notebook.domain.repository.HashTagRepository
 
 class HashTagRepositoryImpl(private val db: AppDataBase) : HashTagRepository {
@@ -20,5 +21,12 @@ class HashTagRepositoryImpl(private val db: AppDataBase) : HashTagRepository {
 
     override suspend fun upsert(hashTag: HashTag) {
         db.hashtagQueries.upsert(id = hashTag.id.value, value = hashTag.value)
+    }
+
+    override suspend fun upsertRef(noteId: NoteId, hashTagId: HashTagId) {
+        db.note_hashtag_refQueries.insert(
+            noteId = noteId.value,
+            hashId = hashTagId.value
+        )
     }
 }
