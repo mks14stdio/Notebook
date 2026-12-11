@@ -14,6 +14,13 @@
     <string name="bt_pin_note">Pin note</string>
     <string name="bt_unpin_note">Unpin note</string>
 
+    <string name="bt_export_note">Export</string>
+    <string name="bt_export_to">Export to...</string>
+    <string name="export_format_html">HTML</string>
+    <string name="export_format_plain_text">Plain text</string>
+    <string name="export_done">Saved</string>
+    <string name="cd_back">Back</string>
+
     <string name="cd_share">Share</string>
 
     <string name="note_title">Title...</string>
