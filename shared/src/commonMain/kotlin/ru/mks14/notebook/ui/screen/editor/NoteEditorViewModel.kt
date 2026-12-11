@@ -105,14 +105,16 @@ class NoteEditorViewModel(
     fun upsertHashTag(value: String): HashTag {
         val normalized = value.trim().removePrefix("#")
         val existing = hashTags.value.firstOrNull { it.value.equals(normalized, ignoreCase = true) }
-        if (existing != null) return existing
-
-        val hashTag = HashTag(
+        val hashTag = existing ?: HashTag(
             id = HashTagId(Uuid.generateV7().toString()),
             value = normalized
         )
-        viewModelScope.launch {
-            hashTagRepository.upsert(hashTag)
+
+        appScope.launch {
+            if (existing == null) {
+                hashTagRepository.upsert(hashTag)
+            }
+            hashTagRepository.upsertRef(noteId = noteId, hashTagId = hashTag.id)
         }
         return hashTag
     }

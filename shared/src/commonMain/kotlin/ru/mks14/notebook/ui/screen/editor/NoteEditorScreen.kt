@@ -210,13 +210,14 @@ private fun NoteRichEditor(
                     val normalized = query.trim().removePrefix("#")
                     val matches = hashTags.filter { it.value.contains(normalized, ignoreCase = true) }
                         .map<HashTag, HashTagSuggestion> { HashTagSuggestion.Existing(it) }
+
                     val canCreate = normalized.isNotBlank() &&
                         hashTags.none { it.value.equals(normalized, ignoreCase = true) }
                     if (canCreate) matches + HashTagSuggestion.Create(normalized) else matches
                 },
                 onSelect = { suggestion ->
                     val tag = when (suggestion) {
-                        is HashTagSuggestion.Existing -> suggestion.tag
+                        is HashTagSuggestion.Existing -> onCreateHashTag(suggestion.tag.value)
                         is HashTagSuggestion.Create -> onCreateHashTag(suggestion.value)
                     }
                     RichSpanStyle.Token(
