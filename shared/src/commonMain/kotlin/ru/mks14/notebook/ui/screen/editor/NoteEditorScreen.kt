@@ -20,15 +20,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
+import com.mohamedrejeb.richeditor.model.RichSpanStyle
 import com.mohamedrejeb.richeditor.model.RichTextState
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
+import com.mohamedrejeb.richeditor.ui.material3.TriggerSuggestions
 import notebook.shared.generated.resources.Res
 import notebook.shared.generated.resources.cd_share
 import notebook.shared.generated.resources.ic_share
@@ -38,6 +44,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import ru.mks14.notebook.domain.model.HashTag
 import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.ui.navigation.NoteEditor
 import ru.mks14.notebook.ui.screen.editor.toolbar.EditorToolBar
@@ -45,17 +52,25 @@ import ru.mks14.notebook.ui.screen.editor.toolbar.EditorToolbarState
 import ru.mks14.notebook.ui.screen.editor.toolbar.rememberEditorToolbarState
 import ru.mks14.notebook.ui.share.components.TopBarWithClose
 
+private sealed interface HashTagSuggestion {
+    data class Existing(val tag: HashTag) : HashTagSuggestion
+    data class Create(val value: String) : HashTagSuggestion
+}
+
 fun EntryProviderScope<NavKey>.noteEditor(onBack: () -> Unit) {
     entry<NoteEditor> { noteEditor ->
 
         val viewModel: NoteEditorViewModel = koinViewModel {
             parametersOf(noteEditor.noteId)
         }
+        val hashTags by viewModel.hashTags.collectAsStateWithLifecycle()
 
         NoteEditorScreen(
             title = viewModel.titleState,
             content = viewModel.contentState,
             toolbarState = viewModel.toolbarState,
+            hashTags = hashTags,
+            onCreateHashTag = viewModel::upsertHashTag,
             onShare = viewModel::share,
             onColorSelected = viewModel.toolbarState::selectColor,
             onBack = onBack
@@ -69,6 +84,8 @@ private fun NoteEditorScreen(
     title: TextFieldState,
     content: RichTextState,
     toolbarState: EditorToolbarState,
+    hashTags: List<HashTag>,
+    onCreateHashTag: (String) -> HashTag,
     onShare: () -> Unit,
     onColorSelected: (NoteColor) -> Unit,
     onBack: () -> Unit,
@@ -97,6 +114,8 @@ private fun NoteEditorScreen(
                 NoteRichEditor(
                     title = title,
                     content = content,
+                    hashTags = hashTags,
+                    onCreateHashTag = onCreateHashTag,
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
 
@@ -118,19 +137,26 @@ private fun NoteEditorScreen(
 private fun NoteEditorPreview() {
     MaterialTheme {
         NoteEditorScreen(
-            rememberTextFieldState(),
-            rememberRichTextState(),
-            rememberEditorToolbarState(),
-            {},
-            {}, {})
+            title = rememberTextFieldState(),
+            content = rememberRichTextState(),
+            toolbarState = rememberEditorToolbarState(),
+            hashTags = emptyList(),
+            onCreateHashTag = { HashTag(id = ru.mks14.notebook.domain.model.HashTagId("preview"), value = it) },
+            onShare = {},
+            onColorSelected = {},
+            onBack = {}
+        )
     }
 }
 
 
+@OptIn(ExperimentalRichTextApi::class)
 @Composable
 private fun NoteRichEditor(
     title: TextFieldState,
+    hashTags: List<HashTag>,
     content: RichTextState,
+    onCreateHashTag: (String) -> HashTag,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -153,27 +179,64 @@ private fun NoteRichEditor(
                 innerTextField()
             },
         )
-        BasicRichTextEditor(
-            state = content,
-            modifier = Modifier.weight(1.0f).fillMaxWidth(),
-            enabled = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            readOnly = false,
-            singleLine = false,
-            decorationBox = { innerTextField ->
-                Box {
-                    if (content.annotatedString.isEmpty()) {
-                        Text(
-                            text = stringResource(Res.string.note_content),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                        )
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            BasicRichTextEditor(
+                state = content,
+                modifier = Modifier.fillMaxSize(),
+                enabled = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface
+                ),
+                readOnly = false,
+                singleLine = false,
+                decorationBox = { innerTextField ->
+                    Box {
+                        if (content.annotatedString.isEmpty()) {
+                            Text(
+                                text = stringResource(Res.string.note_content),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                            )
+                        }
+                        innerTextField()
                     }
-                    innerTextField()
                 }
-            }
-        )
+            )
+
+            TriggerSuggestions(
+                state = content,
+                triggerId = "hashtag",
+                suggestions = { query ->
+                    val normalized = query.trim().removePrefix("#")
+                    val matches = hashTags.filter { it.value.contains(normalized, ignoreCase = true) }
+                        .map<HashTag, HashTagSuggestion> { HashTagSuggestion.Existing(it) }
+                    val canCreate = normalized.isNotBlank() &&
+                        hashTags.none { it.value.equals(normalized, ignoreCase = true) }
+                    if (canCreate) matches + HashTagSuggestion.Create(normalized) else matches
+                },
+                onSelect = { suggestion ->
+                    val tag = when (suggestion) {
+                        is HashTagSuggestion.Existing -> suggestion.tag
+                        is HashTagSuggestion.Create -> onCreateHashTag(suggestion.value)
+                    }
+                    RichSpanStyle.Token(
+                        triggerId = "hashtag",
+                        id = tag.id.value,
+                        label = "#${tag.value}",
+                    )
+                },
+                item = { suggestion ->
+                    when (suggestion) {
+                        is HashTagSuggestion.Existing -> Text("#${suggestion.tag.value}")
+                        is HashTagSuggestion.Create -> {
+                            Column {
+                                Text("Создать #${suggestion.value}", fontWeight = FontWeight.Medium)
+                                Text("Новый хэштег", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                },
+            )
+        }
     }
 }

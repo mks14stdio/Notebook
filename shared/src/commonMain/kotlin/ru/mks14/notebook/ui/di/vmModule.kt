@@ -27,6 +27,12 @@ val vmModule = module {
 
     viewModel {
         (noteId: NoteId) ->
-        NoteEditorViewModel(noteId = noteId, noteRepository = get(), shareManager = get(), appScope = get(named("appScope")))
+        NoteEditorViewModel(
+            noteId = noteId,
+            noteRepository = get(),
+            hashTagRepository = get(),
+            shareManager = get(),
+            appScope = get(named("appScope"))
+        )
     }
 }
