@@ -1,0 +1,26 @@
+CREATE TABLE NoteHashTagRef(
+    note_id TEXT NOT NULL,
+    hash_id TEXT NOT NULL,
+    PRIMARY KEY (note_id, hash_id),
+    FOREIGN KEY (note_id) REFERENCES NoteEntity(id) ON DELETE CASCADE,
+    FOREIGN KEY (hash_id) REFERENCES HashTagEntity(id) ON DELETE CASCADE
+);
+CREATE INDEX note_hashtag_ref_hash_id ON NoteHashTagRef(hash_id);
+
+insert:
+INSERT INTO NoteHashTagRef(note_id, hash_id)
+VALUES(:noteId, :hashId);
+
+delete:
+DELETE FROM NoteHashTagRef WHERE note_id = :noteId AND hash_id = :hashId;
+
+selectHashtagsByNoteId:
+SELECT HashTagEntity.*
+FROM HashTagEntity
+JOIN NoteHashTagRef ON HashTagEntity.id = NoteHashTagRef.hash_id
+WHERE NoteHashTagRef.note_id = :noteId;
+
+selectAllWithHashtags:
+SELECT NoteHashTagRef.note_id, HashTagEntity.id, HashTagEntity.value
+FROM NoteHashTagRef
+JOIN HashTagEntity ON HashTagEntity.id = NoteHashTagRef.hash_id;

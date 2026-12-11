@@ -1,0 +1,20 @@
+CREATE TABLE HashTagEntity(
+    id TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL UNIQUE
+);
+
+CREATE INDEX idx_hash_tag_entity_id ON HashTagEntity(value);
+
+selectAll:
+SELECT * FROM HashTagEntity;
+
+selectById:
+SELECT * FROM HashTagEntity WHERE id = :id;
+
+deleteByValue:
+DELETE FROM HashTagEntity WHERE value = :value;
+
+upsert:
+INSERT OR REPLACE INTO HashTagEntity(id, value)
+VALUES (:id, :value);
+
