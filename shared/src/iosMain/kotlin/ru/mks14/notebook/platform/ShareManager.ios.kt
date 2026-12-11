@@ -4,9 +4,6 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import platform.UIKit.UIActivityViewController
-import platform.UIKit.UIApplication
-import platform.UIKit.UIViewController
-import platform.UIKit.UIWindow
 import platform.UIKit.popoverPresentationController
 
 class ShareManagerImpl : ShareManager {
@@ -29,19 +26,6 @@ class ShareManagerImpl : ShareManager {
             animated = true,
             completion = null
         )
-    }
-
-    private fun findTopViewController(): UIViewController? {
-        val keyWindow = UIApplication.sharedApplication.windows
-            .filterIsInstance<UIWindow>()
-            .firstOrNull { it.isKeyWindow() }
-            ?: UIApplication.sharedApplication.keyWindow
-
-        var topController = keyWindow?.rootViewController ?: return null
-        while (topController.presentedViewController != null) {
-            topController = topController.presentedViewController ?: break
-        }
-        return topController
     }
 }
 
