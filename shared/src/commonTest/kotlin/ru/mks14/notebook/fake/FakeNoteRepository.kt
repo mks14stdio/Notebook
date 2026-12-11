@@ -16,6 +16,15 @@ class FakeNoteRepository(
 
     private val notesFlow = MutableStateFlow<List<Note>>(initialNotes)
 
+    override suspend fun updatePinState(noteId: NoteId, pin: Boolean) {
+        val current = notesFlow.value.toMutableList()
+        val index = current.indexOfFirst { it.id == noteId }
+        if (index >= 0) {
+            current[index] = current[index].copy(pinned = pin)
+            notesFlow.value = current
+        }
+    }
+
     override fun observerNotes(): Flow<List<Note>> = notesFlow
 
     override fun observerNote(noteId: NoteId): Flow<Note?> {

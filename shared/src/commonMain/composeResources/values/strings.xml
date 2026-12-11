@@ -10,6 +10,12 @@
     <string name="note_deleted">Note deleted</string>
     <string name="undo">Undo</string>
 
+    <string name="bt_delete_note">Delete note</string>
+    <string name="bt_pin_note">Pin note</string>
+    <string name="bt_unpin_note">Unpin note</string>
+
+    <string name="cd_share">Share</string>
+
     <string name="note_title">Title...</string>
     <string name="note_content">Write something...</string>
 

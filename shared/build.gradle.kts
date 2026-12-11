@@ -47,6 +47,8 @@ kotlin {
             implementation(libs.sqldelight.android)
         }
         commonMain.dependencies {
+            implementation(libs.fleeksoft.ksoup)
+
             implementation(libs.richeditor.compose)
             implementation(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)

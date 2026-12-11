@@ -36,6 +36,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import notebook.shared.generated.resources.Res
+import notebook.shared.generated.resources.bt_delete_note
+import notebook.shared.generated.resources.bt_pin_note
+import notebook.shared.generated.resources.bt_unpin_note
 import notebook.shared.generated.resources.create_new_note
 import notebook.shared.generated.resources.ic_add
 import notebook.shared.generated.resources.ic_search
@@ -44,11 +47,14 @@ import notebook.shared.generated.resources.user_notes_count
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.mks14.notebook.domain.model.HashTag
+import ru.mks14.notebook.domain.model.HashTagId
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.NoteId
-import ru.mks14.notebook.ui.share.components.NoteCard
 import ru.mks14.notebook.ui.navigation.Home
+import ru.mks14.notebook.ui.share.components.NoteCard
+import ru.mks14.notebook.ui.theme.NotebookTheme
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,7 +88,7 @@ fun EntryProviderScope<NavKey>.mainScreen(onSearch: () -> Unit, onNoteClick: (No
                     ModalBottomSheet(onDismissRequest = { viewModel.setCurrentNote(null) }) {
                         NoteBottomSheet(note, {
                             viewModel.deleteNote()
-                        })
+                        }, viewModel::togglePin)
                     }
                 }
             }
@@ -94,6 +100,7 @@ fun EntryProviderScope<NavKey>.mainScreen(onSearch: () -> Unit, onNoteClick: (No
 private fun NoteBottomSheet(
     note: Note,
     onDelete: () -> Unit,
+    onPin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -119,12 +126,22 @@ private fun NoteBottomSheet(
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Удалить заметку")
+            Text(stringResource(Res.string.bt_delete_note))
+        }
+        Button(
+            onClick = onPin,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (note.pinned) Text(stringResource(Res.string.bt_unpin_note), color = MaterialTheme.colorScheme.onPrimaryContainer)
+            else Text(stringResource(Res.string.bt_pin_note), color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Preview(showBackground = true)
 @Composable
 fun NoteBottomSheetPreview() {
@@ -135,10 +152,11 @@ fun NoteBottomSheetPreview() {
     )
 
 
-    MaterialTheme {
+    NotebookTheme {
         NoteBottomSheet(
             note = note,
-            onDelete = {}
+            onDelete = {},
+            onPin = {}
         )
     }
 }
@@ -183,6 +201,8 @@ private fun MainScreenContent(
                     NoteCard(
                         title = item.title,
                         content = item.content,
+                        hashTag = item.hashtags,
+                        isPinned = item.pinned,
                         color = item.color,
                         onClick = { onNoteClick(item.id) },
                         onLongClick = { onLongNoteClick(item) }
@@ -229,6 +249,22 @@ private fun TopBar(count: Int, onSearch: () -> Unit) {
 @Composable
 fun MainScreenPreview() {
     val notes: List<Note> = buildList {
+        add(
+            Note(
+                id = NoteId("tagged"),
+                title = "Заметка с тегами",
+                color = NoteColor.Saffron,
+                content = "Это пример содержимого заметки.",
+                createdAt = Clock.System.now(),
+                hashtags = listOf(
+                    HashTag(HashTagId("1"), "Hello World"),
+                    HashTag(HashTagId("2"), "Hello"),
+                    HashTag(HashTagId("3"), "123"),
+                    HashTag(HashTagId("4"), "work"),
+                ),
+                updatedAt = Clock.System.now()
+            )
+        )
         repeat(10) {
             add(
                 Note(
@@ -243,7 +279,7 @@ fun MainScreenPreview() {
         }
     }
 
-    MaterialTheme {
+    NotebookTheme {
         MainScreenContent(notes, SnackbarHostState(), {}, {}) {}
     }
 }
