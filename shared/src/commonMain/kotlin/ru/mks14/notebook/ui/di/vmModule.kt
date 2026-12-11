@@ -14,7 +14,7 @@ import ru.mks14.notebook.ui.screen.search.SearchViewModel
 
 val vmModule = module {
     viewModel {
-        MainScreenViewModel(get())
+        MainScreenViewModel(get(), get(), get())
     }
 
     single<CoroutineScope>(named("appScope")) {
@@ -32,7 +32,8 @@ val vmModule = module {
             noteRepository = get(),
             hashTagRepository = get(),
             shareManager = get(),
-            appScope = get(named("appScope"))
+            appScope = get(named("appScope")),
+            formatters = get()
         )
     }
 }

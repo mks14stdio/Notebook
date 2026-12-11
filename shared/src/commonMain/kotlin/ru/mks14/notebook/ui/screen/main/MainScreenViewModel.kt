@@ -12,11 +12,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import notebook.shared.generated.resources.Res
+import notebook.shared.generated.resources.export_done
 import notebook.shared.generated.resources.note_deleted
 import notebook.shared.generated.resources.undo
 import org.jetbrains.compose.resources.getString
+import ru.mks14.notebook.domain.formatter.ContentFormatFactory
+import ru.mks14.notebook.domain.formatter.FormatType
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.repository.NoteRepository
+import ru.mks14.notebook.platform.ExportManager
 
 sealed interface MainScreenState {
     object Loading : MainScreenState
@@ -24,7 +28,9 @@ sealed interface MainScreenState {
 }
 
 class MainScreenViewModel(
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    private val formatters: ContentFormatFactory,
+    private val exportManager: ExportManager
 ) : ViewModel() {
 
     private val _currentNote = MutableStateFlow<Note?>(null)
@@ -60,6 +66,32 @@ class MainScreenViewModel(
                 noteRepository.upsert(noteToDelete)
             }
         }
+    }
+
+    fun exportNote(note: Note, format: FormatType) {
+        _currentNote.value = null
+        viewModelScope.launch {
+            val content = buildString {
+                appendLine(note.title)
+                append(formatters[format](note.content))
+            }
+            val filename = buildFileName(note.title, format.fileExtension)
+
+            if (exportManager.export(filename, content, format.mimeType)) {
+                val message = runCatching {
+                    getString(Res.string.export_done)
+                }.getOrDefault("Saved")
+                snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
+            }
+        }
+    }
+
+    private fun buildFileName(title: String, extension: String): String {
+        val base = title.trim()
+            .ifBlank { "note" }
+            .replace(Regex("""[\\/:*?"<>|]"""), "_")
+            .take(64)
+        return "$base.$extension"
     }
 
     val state: StateFlow<MainScreenState> =

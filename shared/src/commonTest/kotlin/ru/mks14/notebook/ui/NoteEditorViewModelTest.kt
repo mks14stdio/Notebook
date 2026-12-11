@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import ru.mks14.notebook.data.di.ContentFormatFactoryImpl
 import ru.mks14.notebook.domain.model.HashTag
 import ru.mks14.notebook.domain.model.HashTagId
 import ru.mks14.notebook.domain.model.Note
@@ -296,6 +297,7 @@ class NoteEditorViewModelTest {
         noteId = noteId,
         shareManager = shareManager,
         noteRepository = noteRepository,
+        formatters = ContentFormatFactoryImpl(),
         hashTagRepository = hashTagRepository,
         appScope = backgroundScope
     )

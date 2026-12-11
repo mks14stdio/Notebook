@@ -14,6 +14,13 @@
     <string name="bt_pin_note">Закрепить</string>
     <string name="bt_unpin_note">Открепить</string>
 
+    <string name="bt_export_note">Экспорт</string>
+    <string name="bt_export_to">Экспорт в...</string>
+    <string name="export_format_html">HTML</string>
+    <string name="export_format_plain_text">Обычный текст</string>
+    <string name="export_done">Сохранено</string>
+    <string name="cd_back">Назад</string>
+
     <string name="cd_share">Поделиться</string>
 
     <string name="note_title">Название...</string>
