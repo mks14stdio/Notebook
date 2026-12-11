@@ -9,7 +9,8 @@ data class Note(
     val content: String,
     val color: NoteColor = NoteColor.None,
     val createdAt: Instant,
-     val updatedAt: Instant,
+    val updatedAt: Instant,
+    val hashtags: List<HashTag> = emptyList(),
     val pinned: Boolean = false,
 ) {
     init {

@@ -1,0 +1,15 @@
+ CREATE TABLE HashTagEntity(
+    id TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL UNIQUE
+);
+
+CREATE INDEX idx_hash_tag_entity_id ON HashTagEntity(value);
+
+CREATE TABLE NoteHashTagRef(
+    note_id TEXT NOT NULL,
+    hash_id TEXT NOT NULL,
+    PRIMARY KEY (note_id, hash_id),
+    FOREIGN KEY (note_id) REFERENCES NoteEntity(id) ON DELETE CASCADE,
+    FOREIGN KEY (hash_id) REFERENCES HashTagEntity(id) ON DELETE CASCADE
+);
+CREATE INDEX note_hashtag_ref_hash_id ON NoteHashTagRef(hash_id);
