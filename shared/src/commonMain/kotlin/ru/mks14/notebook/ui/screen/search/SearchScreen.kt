@@ -117,6 +117,7 @@ private fun SearchScreen(
                             title = note.title,
                             isPinned = note.pinned,
                             content = note.content,
+                            hashTag = note.hashtags,
                             color = note.color,
                             onClick = { onNoteClick(note.id) },
                         )

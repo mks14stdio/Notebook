@@ -47,6 +47,8 @@ import notebook.shared.generated.resources.user_notes_count
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.mks14.notebook.domain.model.HashTag
+import ru.mks14.notebook.domain.model.HashTagId
 import ru.mks14.notebook.domain.model.Note
 import ru.mks14.notebook.domain.model.NoteColor
 import ru.mks14.notebook.domain.model.NoteId
@@ -199,6 +201,7 @@ private fun MainScreenContent(
                     NoteCard(
                         title = item.title,
                         content = item.content,
+                        hashTag = item.hashtags,
                         isPinned = item.pinned,
                         color = item.color,
                         onClick = { onNoteClick(item.id) },
@@ -246,6 +249,22 @@ private fun TopBar(count: Int, onSearch: () -> Unit) {
 @Composable
 fun MainScreenPreview() {
     val notes: List<Note> = buildList {
+        add(
+            Note(
+                id = NoteId("tagged"),
+                title = "Заметка с тегами",
+                color = NoteColor.Saffron,
+                content = "Это пример содержимого заметки.",
+                createdAt = Clock.System.now(),
+                hashtags = listOf(
+                    HashTag(HashTagId("1"), "Hello World"),
+                    HashTag(HashTagId("2"), "Hello"),
+                    HashTag(HashTagId("3"), "123"),
+                    HashTag(HashTagId("4"), "work"),
+                ),
+                updatedAt = Clock.System.now()
+            )
+        )
         repeat(10) {
             add(
                 Note(
