@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -28,6 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,16 +43,24 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import notebook.shared.generated.resources.Res
 import notebook.shared.generated.resources.bt_delete_note
+import notebook.shared.generated.resources.bt_export_note
+import notebook.shared.generated.resources.bt_export_to
 import notebook.shared.generated.resources.bt_pin_note
 import notebook.shared.generated.resources.bt_unpin_note
+import notebook.shared.generated.resources.cd_back
 import notebook.shared.generated.resources.create_new_note
+import notebook.shared.generated.resources.export_format_html
+import notebook.shared.generated.resources.export_format_plain_text
 import notebook.shared.generated.resources.ic_add
+import notebook.shared.generated.resources.ic_arrow_back
 import notebook.shared.generated.resources.ic_search
+import notebook.shared.generated.resources.ic_share
 import notebook.shared.generated.resources.user_notes
 import notebook.shared.generated.resources.user_notes_count
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.mks14.notebook.domain.formatter.FormatType
 import ru.mks14.notebook.domain.model.HashTag
 import ru.mks14.notebook.domain.model.HashTagId
 import ru.mks14.notebook.domain.model.Note
@@ -86,9 +100,12 @@ fun EntryProviderScope<NavKey>.mainScreen(onSearch: () -> Unit, onNoteClick: (No
                 )
                 currentNote?.let { note ->
                     ModalBottomSheet(onDismissRequest = { viewModel.setCurrentNote(null) }) {
-                        NoteBottomSheet(note, {
-                            viewModel.deleteNote()
-                        }, viewModel::togglePin)
+                        NoteBottomSheet(
+                            note = note,
+                            onDelete = { viewModel.deleteNote() },
+                            onPin = viewModel::togglePin,
+                            onExport = { format -> viewModel.exportNote(note, format) }
+                        )
                     }
                 }
             }
@@ -101,43 +118,98 @@ private fun NoteBottomSheet(
     note: Note,
     onDelete: () -> Unit,
     onPin: () -> Unit,
+    onExport: (FormatType) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showExportFormats by rememberSaveable(note.id.value) { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (showExportFormats) {
+            ExportFormatsContent(
+                onBack = { showExportFormats = false },
+                onExport = onExport
+            )
+        } else {
+            Text(
+                text = note.title,
+                style = MaterialTheme.typography.titleLarge
+            )
+            Text(
+                text = note.id.value,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = onDelete,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(Res.string.bt_delete_note))
+            }
+            Button(
+                onClick = onPin,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (note.pinned) Text(stringResource(Res.string.bt_unpin_note), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                else Text(stringResource(Res.string.bt_pin_note), color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Button(
+                onClick = { showExportFormats = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // TODO: заменить иконку ic_share на собственную иконку экспорта
+                Icon(
+                    painter = painterResource(Res.drawable.ic_share),
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(Res.string.bt_export_note))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExportFormatsContent(
+    onBack: () -> Unit,
+    onExport: (FormatType) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_arrow_back),
+                contentDescription = stringResource(Res.string.cd_back),
+                tint = MaterialTheme.colorScheme.surfaceTint
+            )
+        }
         Text(
-            text = note.title,
+            text = stringResource(Res.string.bt_export_to),
             style = MaterialTheme.typography.titleLarge
         )
-        Text(
-            text = note.id.value,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Button(
-            onClick = onDelete,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(Res.string.bt_delete_note))
-        }
-        Button(
-            onClick = onPin,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if (note.pinned) Text(stringResource(Res.string.bt_unpin_note), color = MaterialTheme.colorScheme.onPrimaryContainer)
-            else Text(stringResource(Res.string.bt_pin_note), color = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+    }
+    Button(
+        onClick = { onExport(FormatType.Html) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(Res.string.export_format_html))
+    }
+    Button(
+        onClick = { onExport(FormatType.PlainText) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(Res.string.export_format_plain_text))
     }
 }
 
@@ -156,7 +228,8 @@ fun NoteBottomSheetPreview() {
         NoteBottomSheet(
             note = note,
             onDelete = {},
-            onPin = {}
+            onPin = {},
+            onExport = {}
         )
     }
 }
