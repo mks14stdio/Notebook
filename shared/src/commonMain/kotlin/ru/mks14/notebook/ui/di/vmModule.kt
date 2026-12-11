@@ -32,7 +32,8 @@ val vmModule = module {
             noteRepository = get(),
             hashTagRepository = get(),
             shareManager = get(),
-            appScope = get(named("appScope"))
+            appScope = get(named("appScope")),
+            formatters = get()
         )
     }
 }
